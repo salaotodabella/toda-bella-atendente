@@ -49,6 +49,7 @@ function criarWhatsApp(opcoes) {
   let querLigado = false;
   let tentativas = 0;
   const mensagensVistas = new Set();
+  const enviadasPelaAtendente = new Set();
 
   // Devolve true só se a mensagem saiu de verdade.
   async function enviarComPresenca(jid, resposta, veioAudio) {
@@ -71,23 +72,32 @@ function criarWhatsApp(opcoes) {
           espera(ms),
         ]);
         if (audio && audio.buffer) {
-          await atual.sendMessage(jid, {
+          const enviada = await atual.sendMessage(jid, {
             audio: audio.buffer,
             mimetype: 'audio/ogg; codecs=opus',
             ptt: true,
             seconds: audio.segundos,
           });
+          if (enviada && enviada.key && enviada.key.id) {
+            enviadasPelaAtendente.add(enviada.key.id);
+          }
           return true;
         }
         // Sem voz disponível: cai para texto avisando com carinho.
-        await atual.sendMessage(jid, {
+        const enviadaTexto = await atual.sendMessage(jid, {
           text: 'Desculpe, no momento não consegui responder em ' +
             'áudio, então escrevi aqui:\n\n' + resposta,
         });
+        if (enviadaTexto && enviadaTexto.key && enviadaTexto.key.id) {
+          enviadasPelaAtendente.add(enviadaTexto.key.id);
+        }
         return true;
       }
       await espera(ms);
-      await atual.sendMessage(jid, { text: resposta });
+      const enviada = await atual.sendMessage(jid, { text: resposta });
+      if (enviada && enviada.key && enviada.key.id) {
+        enviadasPelaAtendente.add(enviada.key.id);
+      }
       return true;
     } catch (e) {
       console.error('Toda Bella: enviar mensagem falhou -', e && e.message);
@@ -150,7 +160,24 @@ function criarWhatsApp(opcoes) {
 
   async function tratarMensagem(baileys, msg) {
     const jid = msg.key && msg.key.remoteJid;
-    if (!jid || (msg.key && msg.key.fromMe)) return;
+    if (!jid) return;
+    if (msg.key && msg.key.fromMe) {
+      // Mensagem que a própria atendente mandou: ignora.
+      // Mensagem manual do número do salão = Eliene assumiu a
+      // conversa: pausa o atendimento naquela conversa.
+      const idProprio = msg.key.id;
+      if (idProprio && enviadasPelaAtendente.has(idProprio)) {
+        enviadasPelaAtendente.delete(idProprio);
+        return;
+      }
+      if (!ehGrupo(jid) && jid !== 'status@broadcast' &&
+          atendente.pausarConversa) {
+        atendente.pausarConversa(jid.split('@')[0]);
+        console.log('Toda Bella: Eliene assumiu uma conversa; ' +
+          'atendente pausada nela.');
+      }
+      return;
+    }
     if (jid === 'status@broadcast' || ehGrupo(jid)) return;
     const id = msg.key && msg.key.id;
     if (id) {
@@ -307,6 +334,11 @@ function criarWhatsApp(opcoes) {
           const jid = msg.key && msg.key.remoteJid;
           if (!jid || ehGrupo(jid) || jid === 'status@broadcast') {
             continue; // grupo/status: nem entra na fila
+          }
+          if (msg.key && msg.key.fromMe) {
+            // Pode ser a Eliene assumindo: trata na hora, sem fila.
+            tratarMensagem(baileys, msg).catch(() => {});
+            continue;
           }
           // Cada conversa na sua fila, sem uma cliente travar a
           // outra; o limite simultâneo segura o gargalo.

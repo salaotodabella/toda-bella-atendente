@@ -28,12 +28,20 @@ async function criarAuthStateBanco(banco, baileys) {
   const proto = baileys.proto;
 
   let creds = null;
-  try {
-    const guardado = await banco.lerAuth('creds');
-    if (guardado) creds = desserializar(guardado, BufferJSON);
-  } catch (e) {
-    console.error('Toda Bella: não consegui restaurar a sessão do ' +
-      'WhatsApp do banco -', e && e.message);
+  // Tenta algumas vezes: banco lento na subida não pode custar
+  // um QR novo para a Eliene.
+  for (let tentativa = 1; tentativa <= 3 && !creds; tentativa += 1) {
+    try {
+      const guardado = await banco.lerAuth('creds');
+      if (guardado) creds = desserializar(guardado, BufferJSON);
+      else break; // sem sessão guardada: QR novo mesmo
+    } catch (e) {
+      console.error('Toda Bella: restaurar sessão do banco, ' +
+        'tentativa ' + tentativa + ' falhou -', e && e.message);
+      if (tentativa < 3) {
+        await new Promise((r) => setTimeout(r, 2000 * tentativa));
+      }
+    }
   }
   if (!creds) creds = initAuthCreds();
 

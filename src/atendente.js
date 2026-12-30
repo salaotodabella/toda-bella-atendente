@@ -48,6 +48,24 @@ function criarAtendente(opcoes) {
     };
   }
 
+  // Eliene assumiu a conversa (respondeu pelo celular do
+  // salão): a atendente para naquela conversa e só volta
+  // 30 minutos depois da última mensagem manual dela — cada
+  // mensagem nova dela renova a pausa. Assim ela nunca fala
+  // por cima da Eliene.
+  const PAUSA_ELIENE_MS = 30 * 60 * 1000;
+  function pausarConversa(telefone) {
+    const sessao = carregarSessao(telefone);
+    sessao.pausadaAte = agora().getTime() + PAUSA_ELIENE_MS;
+    sessao.atualizadoEm = agora().getTime();
+    store.guardarSessao(telefone, sessao);
+    return sessao.pausadaAte;
+  }
+  function conversaPausada(telefone) {
+    const s = store.sessao(telefone);
+    return !!(s && s.pausadaAte && s.pausadaAte > agora().getTime());
+  }
+
   function carregarSessao(telefone) {
     const s = store.sessao(telefone);
     if (!s || agora().getTime() - (s.atualizadoEm || 0) > VALIDADE_SESSAO_MS) {
@@ -272,6 +290,7 @@ function criarAtendente(opcoes) {
     const veioAudio = !!entrada.veioAudio;
     if (ehGrupo(telefone)) return null; // grupo: silêncio total
     if (!texto) return null;
+    if (conversaPausada(telefone)) return null; // Eliene assumiu
 
     const sessao = carregarSessao(telefone);
     const t = normalizar(texto);
@@ -600,6 +619,7 @@ function criarAtendente(opcoes) {
     const texto = String(entrada.texto || '').trim();
     const veioAudio = !!entrada.veioAudio;
     if (ehGrupo(telefone) || !texto) return null;
+    if (conversaPausada(telefone)) return null; // Eliene assumiu
     if (!cerebro || !cerebro.disponivel()) return processar(entrada);
 
     const sessao = carregarSessao(telefone);
@@ -818,7 +838,7 @@ function criarAtendente(opcoes) {
     return finalizar();
   }
 
-  return { processar, processarInteligente, respostaSegura, ehGrupo };
+  return { processar, processarInteligente, respostaSegura, ehGrupo, pausarConversa, conversaPausada };
 }
 
 module.exports = { criarAtendente, ehGrupo };
