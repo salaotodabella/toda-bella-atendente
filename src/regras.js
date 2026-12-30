@@ -12,7 +12,7 @@ const MENU = [
   '2 - Assunto Pessoal',
   '3 - Dicas e Sugestões',
   '',
-  'Informação Importante:',
+  '*Informações Importantes:*',
   'A partir do dia 01/01/2027 não trabalharemos com notinhas, somente com pagamento em dinheiro, Pix, cartão de crédito e débito.',
   '',
   'Agradecemos sua mensagem, não estamos disponíveis no momento, mas entraremos em contato assim que possível.',
