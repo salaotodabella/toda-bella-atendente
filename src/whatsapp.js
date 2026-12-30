@@ -52,12 +52,13 @@ function criarWhatsApp(opcoes) {
 
   // Devolve true só se a mensagem saiu de verdade.
   async function enviarComPresenca(jid, resposta, veioAudio) {
-    if (ehGrupo(jid) || !sock) return false;
+    const atual = sock;
+    if (ehGrupo(jid) || !atual) return false;
     const tipo = veioAudio ? 'recording' : 'composing';
     let ativo = true;
     const renovar = (async () => {
       while (ativo) {
-        try { await sock.sendPresenceUpdate(tipo, jid); } catch (e) {}
+        try { await atual.sendPresenceUpdate(tipo, jid); } catch (e) {}
         await espera(1500);
       }
     })();
@@ -70,7 +71,7 @@ function criarWhatsApp(opcoes) {
           espera(ms),
         ]);
         if (audio && audio.buffer) {
-          await sock.sendMessage(jid, {
+          await atual.sendMessage(jid, {
             audio: audio.buffer,
             mimetype: 'audio/ogg; codecs=opus',
             ptt: true,
@@ -79,14 +80,14 @@ function criarWhatsApp(opcoes) {
           return true;
         }
         // Sem voz disponível: cai para texto avisando com carinho.
-        await sock.sendMessage(jid, {
+        await atual.sendMessage(jid, {
           text: 'Desculpe, no momento não consegui responder em ' +
             'áudio, então escrevi aqui:\n\n' + resposta,
         });
         return true;
       }
       await espera(ms);
-      await sock.sendMessage(jid, { text: resposta });
+      await atual.sendMessage(jid, { text: resposta });
       return true;
     } catch (e) {
       console.error('Toda Bella: enviar mensagem falhou -', e && e.message);
@@ -94,7 +95,7 @@ function criarWhatsApp(opcoes) {
     } finally {
       ativo = false;
       renovar.catch(() => {});
-      try { await sock.sendPresenceUpdate('paused', jid); } catch (e) {}
+      try { await atual.sendPresenceUpdate('paused', jid); } catch (e) {}
     }
   }
 
@@ -168,7 +169,7 @@ function criarWhatsApp(opcoes) {
         const buffer = await baileys.downloadMediaMessage(
           msg, 'buffer', {},
           { logger: undefined,
-            reuploadRequest: sock.updateMediaMessage });
+            reuploadRequest: sock && sock.updateMediaMessage });
         transcricao = await voz.transcreverAudio(
           buffer, audio.mimetype || 'audio/ogg');
       } catch (e) {
@@ -213,7 +214,11 @@ function criarWhatsApp(opcoes) {
   }
 
   async function iniciar() {
-    if (ligando || estado.status === 'conectado') return estado;
+    // Uma conexão só: clicar de novo no painel (ou atualizar a
+    // página do QR) NÃO pode criar outra ligação com a mesma
+    // sessão — duas ligações brigam, o WhatsApp desloga uma
+    // (401) e a sessão guardada era apagada no meio.
+    if (ligando || sock) return estado;
     querLigado = true;
     ligando = true;
     estado.erro = null;
@@ -222,7 +227,7 @@ function criarWhatsApp(opcoes) {
       const { state, saveCreds } = banco
         ? await criarAuthStateBanco(banco, baileys)
         : await baileys.useMultiFileAuthState(pastaSessao);
-      sock = baileys.default({
+      const meuSock = baileys.default({
         auth: state,
         printQRInTerminal: false,
         browser: ['Salão Toda Bella', 'Chrome', '1.0'],
@@ -230,8 +235,12 @@ function criarWhatsApp(opcoes) {
         syncFullHistory: false,
         markOnlineOnConnect: false,
       });
-      sock.ev.on('creds.update', saveCreds);
-      sock.ev.on('connection.update', async (u) => {
+      sock = meuSock;
+      meuSock.ev.on('creds.update', () => {
+        if (sock === meuSock) saveCreds();
+      });
+      meuSock.ev.on('connection.update', async (u) => {
+        if (sock !== meuSock) return; // ligação velha: ignora
         if (u.qr) {
           estado.status = 'aguardando-qr';
           try {
@@ -244,8 +253,8 @@ function criarWhatsApp(opcoes) {
         if (u.connection === 'open') {
           estado.status = 'conectado';
           estado.qrDataUrl = null;
-          estado.numero = sock.user && sock.user.id
-            ? sock.user.id.split(':')[0].split('@')[0] : null;
+          estado.numero = meuSock.user && meuSock.user.id
+            ? meuSock.user.id.split(':')[0].split('@')[0] : null;
           tentativas = 0;
           console.log('Toda Bella: WhatsApp conectado.');
           enviarAvisosPendentes().catch(() => {});
@@ -280,7 +289,8 @@ function criarWhatsApp(opcoes) {
           }
         }
       });
-      sock.ev.on('messages.upsert', ({ messages, type }) => {
+      meuSock.ev.on('messages.upsert', ({ messages, type }) => {
+        if (sock !== meuSock) return;
         if (type !== 'notify') return;
         for (const msg of messages || []) {
           const jid = msg.key && msg.key.remoteJid;
@@ -293,7 +303,7 @@ function criarWhatsApp(opcoes) {
             () => tratarMensagem(baileys, msg),
             { aoEsperar: async () => {
                 if (sock) {
-                  await sock.sendMessage(jid, {
+                  await atual.sendMessage(jid, {
                     text: 'Um momentinho, por favor, já te atendo.',
                   }).catch(() => {});
                 }
