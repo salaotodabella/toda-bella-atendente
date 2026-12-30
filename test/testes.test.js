@@ -563,3 +563,15 @@ test('recusar não apaga o registro e prepara aviso carinhoso', async () => {
     servidor.close();
   }
 });
+
+test('Eliene assumiu a conversa: atendente para naquela cliente', async () => {
+  const { atendente, cliente, falar } = montar();
+  const tel = cliente();
+  assert.ok(falar(tel, 'oi')); // atendente responde normalmente
+  atendente.pausarConversa(tel); // Eliene respondeu pelo celular
+  assert.equal(falar(tel, 'quero marcar um corte'), null);
+  assert.equal(await atendente.processarInteligente(
+    { telefone: tel, texto: 'oi de novo' }), null);
+  // Outra cliente não é afetada pela pausa.
+  assert.ok(falar(cliente(), 'oi'));
+});
