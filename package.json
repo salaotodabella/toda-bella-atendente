@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "@audio/encode-opus": "^1.3.3",
+    "@whiskeysockets/baileys": "^7.2.3",
+    "qrcode": "^1.5.4"
+  },
+  "description": "Atendente de WhatsApp do Salão Toda Bella (projeto novo e separado, versão de teste — não conectado).",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "src/index.js",
+  "name": "toda-bella-atendente",
+  "private": true,
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "version": "0.1.0"
+}

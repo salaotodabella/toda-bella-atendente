@@ -1,0 +1,46 @@
+# Salão Toda Bella — atendente de WhatsApp
+# Hospedagem igual à do Locutor IA, decisão de João (30/12/2026):
+# Render GRATUITA, separada, na conta da Eliene + guarda salva
+# fora (banco Supabase dela, ver supabase.sql). Nada aqui usa o
+# servidor, a conta ou as chaves da rádio/Locutor IA.
+#
+# Como usar: com o código num repositório do GitHub, na Render
+# da Eliene: New -> Blueprint -> escolher o repositório. A
+# Render lê este arquivo e cria o serviço já no plano Free.
+# Os valores marcados sync:false ela cola na tela da Render
+# (nunca ficam no código).
+services:
+  - type: web
+    name: toda-bella-atendente
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /saude
+    envVars:
+      # Na Render precisa escutar em 0.0.0.0 (o código também
+      # detecta sozinho, isto aqui é garantia).
+      - key: HOST
+        value: 0.0.0.0
+      # NÃO conectar sozinho: fica "nao" até João autorizar e a
+      # Eliene escanear o QR pelo painel. Depois de conectado e
+      # aprovado no teste, mudar para "sim" na tela da Render —
+      # aí, quando o serviço dormir/acordar, a atendente volta
+      # conectada sozinha com a sessão guardada no banco, sem
+      # QR novo.
+      - key: WHATSAPP_ATIVADO
+        value: "nao"
+      # Senha do painel da Eliene (ela escolhe; colar na Render).
+      - key: PAINEL_SENHA
+        sync: false
+      # Chave Gemini própria do salão (já criada no Gmail da
+      # Eliene): colar só aqui, no lugar seguro da Render.
+      - key: SALAO_GEMINI_API_KEY
+        sync: false
+      # Guarda externa (banco Supabase da Eliene): endereço do
+      # projeto e chave secreta do servidor. Colar só na Render,
+      # nunca no código nem no chat.
+      - key: SALAO_SUPABASE_URL
+        sync: false
+      - key: SALAO_SUPABASE_SERVICE_ROLE_KEY
+        sync: false
