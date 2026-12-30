@@ -83,7 +83,11 @@ async function criarAuthStateBanco(banco, baileys) {
             tarefas.push(guardar(nomeChave(tipo, id), dados[tipo][id]));
           }
         }
-        await Promise.all(tarefas);
+        // Em lotes: centenas de gravações simultâneas no banco
+        // travam a conexão bem na hora de parear o QR.
+        for (let i = 0; i < tarefas.length; i += 10) {
+          await Promise.all(tarefas.slice(i, i + 10));
+        }
       },
     },
   };

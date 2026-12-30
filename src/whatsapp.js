@@ -32,7 +32,7 @@ function criarWhatsApp(opcoes) {
   const pastaSessao = opcoes.pastaSessao ||
     path.join(__dirname, '..', 'dados', 'whatsapp-auth');
   const estado = {
-    status: 'desconectado', // desconectado | aguardando-qr | conectado
+    status: 'desconectado', // desconectado | conectando | aguardando-qr | conectado
     qrDataUrl: null,
     numero: null,
     erro: null,
@@ -161,6 +161,8 @@ function criarWhatsApp(opcoes) {
       }
     }
     const { texto, audio, temMidia } = textoDaMensagem(msg);
+    console.log('Toda Bella: tratando mensagem (texto:',
+      !!texto, '| áudio:', !!audio, '| mídia:', temMidia, ')');
     const telefone = jid.split('@')[0];
 
     if (audio) {
@@ -221,6 +223,7 @@ function criarWhatsApp(opcoes) {
     if (ligando || sock) return estado;
     querLigado = true;
     ligando = true;
+    estado.status = 'conectando';
     estado.erro = null;
     try {
       const baileys = await import('@whiskeysockets/baileys');
@@ -291,6 +294,14 @@ function criarWhatsApp(opcoes) {
       });
       meuSock.ev.on('messages.upsert', ({ messages, type }) => {
         if (sock !== meuSock) return;
+        // Registro de diagnóstico (sem conteúdo, sem número
+        // inteiro): ajuda a ver onde uma mensagem para.
+        for (const m of messages || []) {
+          const j = (m.key && m.key.remoteJid) || '';
+          console.log('Toda Bella: mensagem chegou (tipo', type,
+            '| de mim:', !!(m.key && m.key.fromMe),
+            '| conversa:', j.split('@')[1] || '?', ')');
+        }
         if (type !== 'notify') return;
         for (const msg of messages || []) {
           const jid = msg.key && msg.key.remoteJid;

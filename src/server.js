@@ -378,15 +378,25 @@ function criarServidor(opcoes) {
           'câmera para este código:</p>' +
           '<img class="qr" alt="QR Code para conectar" src="' +
           e.qrDataUrl + '">' +
-          '<p class="quando">Se o código vencer, atualize esta página.</p>' +
+          '<p class="quando">Esta página atualiza sozinha. ' +
+          'Depois de escanear, espere alguns segundos aqui.</p>' +
           '</div>';
       } else {
-        corpo += '<div class="cartao"><p>O WhatsApp do salão ainda ' +
-          'não está conectado.</p>' +
+        corpo += '<div class="cartao"><p>' +
+          (e.status === 'conectando'
+            ? 'Gerando o código / conectando, um momentinho...'
+            : 'O WhatsApp do salão ainda não está conectado.') +
+          '</p>' +
           (e.erro ? '<p>' + escapar(e.erro) + '</p>' : '') +
           '<form method="post" action="/painel/conectar">' +
           '<button type="submit">Conectar pelo QR Code</button></form>' +
           '</div>';
+      }
+      if (e.status !== 'conectado') {
+        // Atualiza sozinha: o QR aparece sem precisar apertar
+        // nada, e o "conectado" surge assim que escanear.
+        corpo += '<script>setTimeout(function(){' +
+          'location.reload();},3000);</script>';
       }
       corpo += '<nav><a href="/painel">← Voltar aos pedidos</a></nav>';
       return responder(res, 200, pagina('Conectar WhatsApp', corpo));
