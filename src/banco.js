@@ -126,13 +126,20 @@ function criarBanco(opcoes) {
 
   async function lerAuthVarias(chaves) {
     if (!chaves.length) return {};
-    const lista = chaves.map((c) => '"' + String(c).replace(/"/g, '') + '"')
-      .join(',');
-    const linhas = await pedir(TABELA_AUTH +
-      '?select=chave,dados&chave=in.(' +
-      encodeURIComponent(lista) + ')', 'GET');
+    // Em pedacinhos: o Baileys pede centenas de chaves de uma
+    // vez (pre-keys) e uma consulta única estoura o tamanho do
+    // endereço — o banco responde "Request headers too large" e
+    // a atendente não consegue ler as mensagens. 20 por vez.
     const mapa = {};
-    for (const l of linhas || []) mapa[l.chave] = l.dados;
+    for (let i = 0; i < chaves.length; i += 20) {
+      const lote = chaves.slice(i, i + 20);
+      const lista = lote.map((c) => '"' + String(c).replace(/"/g, '') + '"')
+        .join(',');
+      const linhas = await pedir(TABELA_AUTH +
+        '?select=chave,dados&chave=in.(' +
+        encodeURIComponent(lista) + ')', 'GET');
+      for (const l of linhas || []) mapa[l.chave] = l.dados;
+    }
     return mapa;
   }
 
