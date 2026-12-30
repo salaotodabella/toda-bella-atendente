@@ -236,3 +236,33 @@ test('banco fora do ar na subida: painel abre com o local', async () => {
   assert.equal(resultado.ok, false);
   assert.equal(store.registros('pessoal').length, 1);
 });
+
+test('ler muitas chaves da sessão vai em pedacinhos, sem estourar', async () => {
+  // Regressão 30/12/2026: centenas de pre-keys numa consulta só
+  // davam "Request headers too large" no banco e a atendente
+  // conectava mas não lia mensagem nenhuma.
+  const falso = supabaseFalso();
+  const urls = [];
+  const banco = criarBanco({
+    url: 'https://projeto-da-eliene.supabase.co',
+    chave: 'chave-secreta-de-teste',
+    fetch: async (url, opcoes) => {
+      urls.push(String(url));
+      return falso.fetchFalso(url, opcoes);
+    },
+  });
+  const chaves = [];
+  for (let i = 0; i < 250; i += 1) {
+    const chave = 'pre-key-' + i;
+    chaves.push(chave);
+    await banco.guardarAuth(chave, { valor: i });
+  }
+  urls.length = 0;
+  const mapa = await banco.lerAuthVarias(chaves);
+  assert.equal(Object.keys(mapa).length, 250);
+  assert.equal(mapa['pre-key-249'].valor, 249);
+  assert.ok(urls.length > 1, 'deve dividir em várias consultas');
+  for (const url of urls) {
+    assert.ok(url.length < 2000, 'consulta curta: ' + url.length);
+  }
+});
