@@ -302,8 +302,8 @@ function criarWhatsApp(opcoes) {
           fila.executar(jid,
             () => tratarMensagem(baileys, msg),
             { aoEsperar: async () => {
-                if (sock) {
-                  await atual.sendMessage(jid, {
+                if (sock === meuSock) {
+                  await meuSock.sendMessage(jid, {
                     text: 'Um momentinho, por favor, já te atendo.',
                   }).catch(() => {});
                 }
