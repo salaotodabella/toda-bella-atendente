@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Salão Toda Bella — Atendente de WhatsApp">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#000000"/>
+      <stop offset="0.45" stop-color="#17130c"/>
+      <stop offset="0.78" stop-color="#2e2410"/>
+      <stop offset="1" stop-color="#4a3a14"/>
+    </linearGradient>
+    <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b8860b"/>
+      <stop offset="0.5" stop-color="#f2d492"/>
+      <stop offset="1" stop-color="#b8860b"/>
+    </linearGradient>
+    <radialGradient id="brilho" cx="0.82" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#f2d492" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#f2d492" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="420" fill="url(#fundo)"/>
+  <rect width="1280" height="420" fill="url(#brilho)"/>
+  <rect x="26" y="26" width="1228" height="368" fill="none" stroke="url(#ouro)" stroke-width="1.6"/>
+  <rect x="36" y="36" width="1208" height="348" fill="none" stroke="#f2d492" stroke-opacity="0.35" stroke-width="0.8"/>
+  <g fill="none" stroke="#f2d492" stroke-opacity="0.55" stroke-width="1.4">
+    <path d="M70 96 q26 -34 62 -30 q-6 34 -40 44 q-16 5 -22 -14Z"/>
+    <path d="M1210 96 q-26 -34 -62 -30 q6 34 40 44 q16 5 22 -14Z"/>
+    <path d="M70 324 q26 34 62 30 q-6 -34 -40 -44 q-16 -5 -22 14Z"/>
+    <path d="M1210 324 q-26 34 -62 30 q6 -34 40 -44 q16 -5 22 14Z"/>
+  </g>
+  <text x="640" y="118" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="21" letter-spacing="7" fill="#f2d492">SALÃO</text>
+  <text x="640" y="205" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="96" fill="#fffaf0">Toda Bella</text>
+  <g stroke="url(#ouro)" stroke-width="1.6">
+    <line x1="430" y1="238" x2="600" y2="238"/>
+    <line x1="680" y1="238" x2="850" y2="238"/>
+  </g>
+  <path d="M640 226 l12 12 -12 12 -12 -12Z" fill="#f2d492"/>
+  <text x="640" y="282" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="27" letter-spacing="2" fill="#f3e9cf">Atendente de WhatsApp inteligente e humanizada</text>
+  <text x="640" y="330" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="21" fill="#f2d492">Liso com a técnica de Protocolo Premium · Eliene Pereira</text>
+</svg>

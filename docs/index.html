@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salão Toda Bella — Atendente de WhatsApp</title>
+<meta name="description" content="Salão Toda Bella, de Eliene Pereira: liso com a técnica de Protocolo Premium e atendimento pelo WhatsApp inteligente e humanizado.">
+<style>
+  :root{
+    --vinho:#17130c; --rosa:#8a6d1f; --rosa-claro:#e8d9ae;
+    --ouro:#c9a24b; --ouro-claro:#f2d492; --creme:#fbf8f1;
+    --texto:#2b2417; --suave:#7d7261;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;
+    background:var(--creme);color:var(--texto);line-height:1.65}
+  .hero{background:linear-gradient(135deg,#000 0%,#17130c 55%,#2e2410 100%);color:#fffaf0;text-align:center;
+    padding:72px 20px 64px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:18px;
+    border:1px solid rgba(242,212,146,.55);pointer-events:none}
+  .hero .salao{letter-spacing:.55em;font-size:15px;color:var(--ouro-claro);
+    margin:0 0 6px;text-transform:uppercase}
+  .hero h1{font-style:italic;font-weight:400;font-size:clamp(52px,11vw,96px);
+    margin:0;line-height:1.05}
+  .divisor{display:flex;align-items:center;justify-content:center;
+    gap:14px;margin:26px auto;max-width:460px}
+  .divisor::before,.divisor::after{content:"";flex:1;height:1px;
+    background:linear-gradient(90deg,transparent,var(--ouro-claro),transparent)}
+  .divisor span{color:var(--ouro-claro);font-size:14px}
+  .hero .sub{font-size:clamp(18px,3.4vw,25px);margin:0;color:#f3e9cf}
+  .hero .tecnica{font-style:italic;color:var(--ouro-claro);
+    font-size:clamp(16px,3vw,20px);margin:14px 0 0}
+  .botao{display:inline-block;margin-top:34px;background:var(--ouro);
+    color:#17130c;text-decoration:none;font-weight:700;
+    padding:15px 34px;border-radius:999px;font-size:17px;
+    box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  .botao:hover{background:var(--ouro-claro)}
+  main{max-width:980px;margin:0 auto;padding:24px 20px 70px}
+  section{margin-top:56px}
+  h2{text-align:center;font-weight:400;font-style:italic;
+    font-size:clamp(28px,5vw,38px);color:var(--vinho);margin:0 0 8px}
+  .linha{width:120px;height:1px;margin:14px auto 26px;
+    background:linear-gradient(90deg,transparent,var(--ouro),transparent)}
+  .centro{text-align:center;max-width:720px;margin:0 auto}
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:16px;margin-top:8px}
+  .cartao{background:#fff;border:1px solid #eadfc2;border-radius:16px;
+    padding:22px 20px;text-align:center;
+    box-shadow:0 4px 16px rgba(90,70,20,.08)}
+  .cartao h3{margin:0 0 6px;font-size:20px;color:var(--rosa);
+    font-weight:400}
+  .cartao p{margin:0;color:var(--suave);font-size:15px}
+  .destaque{background:linear-gradient(135deg,#000,#2e2410);
+    color:#fffaf0;border-radius:20px;padding:38px 28px;text-align:center}
+  .destaque h2{color:#fffaf0}
+  .destaque .tecnica{font-style:italic;color:var(--ouro-claro);
+    font-size:clamp(20px,4vw,28px);margin:6px 0}
+  .destaque p{max-width:680px;margin:10px auto 0;color:#f3e9cf}
+  .passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:16px}
+  .passo{background:#fff;border:1px solid #eadfc2;border-radius:16px;
+    padding:24px 20px;text-align:center}
+  .passo .numero{width:44px;height:44px;line-height:44px;margin:0 auto 12px;
+    border-radius:50%;border:1px solid var(--ouro);color:var(--rosa);
+    font-size:20px;font-style:italic}
+  .passo h3{margin:0 0 6px;color:var(--vinho);font-weight:400;font-size:20px}
+  .passo p{margin:0;color:var(--suave);font-size:15px}
+  .foto-banner{display:block;width:min(880px,100%);margin:30px auto 0;
+    border-radius:14px;border:1px solid rgba(242,212,146,.6);
+    box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  .galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:16px}
+  .galeria figure{margin:0;background:#fff;border:1px solid #eadfc2;
+    border-radius:16px;overflow:hidden;
+    box-shadow:0 4px 16px rgba(90,70,20,.08)}
+  .galeria img{display:block;width:100%;height:380px;object-fit:cover}
+  .galeria figcaption{padding:14px 16px;text-align:center;
+    font-style:italic;color:var(--vinho)}
+  footer{background:#000;color:#f3e9cf;text-align:center;
+    padding:44px 20px}
+  footer .nome{font-style:italic;font-size:30px;margin:0}
+  footer p{margin:8px 0 0;color:var(--rosa-claro);font-size:15px}
+  footer a{color:var(--ouro-claro)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="salao">Salão</p>
+  <h1>Toda Bella</h1>
+  <div class="divisor"><span>◆</span></div>
+  <p class="sub">Atendente de WhatsApp inteligente e humanizada</p>
+  <p class="tecnica">Liso com a técnica de Protocolo Premium · Eliene Pereira</p>
+  <img class="foto-banner" src="assets/banner.jpg"
+       alt="Banner do Salão Toda Bella — Eliene Pereira">
+  <a class="botao" href="https://wa.me/5534996898938">Chamar no WhatsApp · (34) 99689-8938</a>
+</header>
+
+<main>
+  <section>
+    <h2>Um atendimento com carinho, do seu jeito</h2>
+    <div class="linha"></div>
+    <p class="centro">Quem escreve, recebe resposta escrita. Quem manda
+    áudio, recebe resposta em áudio, com voz feminina e acolhedora.
+    A atendente entende você falando do seu jeito — sem precisar
+    apertar número de menu — e anota tudo com cuidado para a Eliene
+    confirmar pessoalmente.</p>
+  </section>
+
+  <section class="destaque">
+    <h2>A assinatura da casa</h2>
+    <p class="tecnica">Liso com a técnica de Protocolo Premium</p>
+    <p>O cuidado especial da Eliene Pereira para um liso bonito,
+    saudável e com acabamento de salão — o tratamento que fez o
+    nome do Toda Bella.</p>
+  </section>
+
+  <section>
+    <h2>Nossos tratamentos</h2>
+    <div class="linha"></div>
+    <div class="grade">
+      <div class="cartao"><h3>Selagem</h3><p>Brilho e alinhamento para os fios.</p></div>
+      <div class="cartao"><h3>Progressiva Simples</h3><p>Liso prático para o dia a dia.</p></div>
+      <div class="cartao"><h3>Progressiva com Protocolo</h3><p>A técnica de Protocolo Premium da Eliene.</p></div>
+      <div class="cartao"><h3>Hidratação</h3><p>Maciez e vida de volta aos cabelos.</p></div>
+      <div class="cartao"><h3>Corte</h3><p>Do clássico ao moderno, no seu estilo.</p></div>
+      <div class="cartao"><h3>Cronograma Capilar</h3><p>Tratamento contínuo, etapa por etapa.</p></div>
+      <div class="cartao"><h3>Luzes</h3><p>Iluminação e leveza para o visual.</p></div>
+      <div class="cartao"><h3>Tintura</h3><p>Cor renovada com cuidado profissional.</p></div>
+      <div class="cartao"><h3>Escovas</h3><p>Acabamento impecável para qualquer ocasião.</p></div>
+      <div class="cartao"><h3>Sobrancelhas</h3><p>Desenho que valoriza o olhar.</p></div>
+      <div class="cartao"><h3>Botox</h3><p>Reconstrução e redução do frizz.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cabelos reais, resultado real</h2>
+    <div class="linha"></div>
+    <div class="galeria">
+      <figure>
+        <img src="assets/cabelo-preto-liso.jpg"
+             alt="Cabelo preto liso e brilhante feito no Salão Toda Bella">
+        <figcaption>Liso. Brilhante. Sem frizz.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/cabelo-castanho-liso.jpg"
+             alt="Cabelo castanho longo, liso e brilhante, feito no Salão Toda Bella">
+        <figcaption>Castanho longo com brilho de espelho</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/cabelo-protocolo-premium.jpg"
+             alt="Liso com a técnica de Protocolo Premium no Salão Toda Bella">
+        <figcaption>Liso com a técnica de Protocolo Premium</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Como funciona</h2>
+    <div class="linha"></div>
+    <div class="passos">
+      <div class="passo">
+        <div class="numero">1</div>
+        <h3>Você chama no WhatsApp</h3>
+        <p>Escrevendo ou mandando áudio, do seu jeito. Pode já dizer
+        o tratamento, o dia e o horário que deseja.</p>
+      </div>
+      <div class="passo">
+        <div class="numero">2</div>
+        <h3>A atendente anota tudo</h3>
+        <p>Nome, tratamento, data, horário e forma de pagamento —
+        sem perguntar de novo o que você já disse.</p>
+      </div>
+      <div class="passo">
+        <div class="numero">3</div>
+        <h3>A Eliene confirma</h3>
+        <p>Assim que conferirmos a disponibilidade de data e horário,
+        entraremos em contato para confirmação — e você recebe o
+        aviso de horário confirmado com o agradecimento de toda a
+        Equipe Toda Bella.</p>
+      </div>
+    </div>
+    <p class="centro" style="margin-top:26px">Também dá para deixar
+    um assunto pessoal para a Eliene ou uma dica e sugestão para a
+    equipe — é só falar, que a atendente guarda e entrega.</p>
+    <p class="centro" style="margin-top:14px"><strong>Informação
+    importante:</strong> a partir de 01/01/2027 não trabalharemos
+    com notinhas, somente com pagamento em dinheiro, Pix, cartão
+    de crédito e débito.</p>
+  </section>
+</main>
+
+<footer>
+  <p class="nome">Salão Toda Bella</p>
+  <p>Liso com a técnica de Protocolo Premium · Eliene Pereira</p>
+  <p>WhatsApp <a href="https://wa.me/5534996898938">(34) 99689-8938</a></p>
+  <p>Toda a Equipe Toda Bella agradece e espera por você com muito carinho.</p>
+</footer>
+</body>
+</html>
