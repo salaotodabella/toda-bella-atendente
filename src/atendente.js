@@ -48,28 +48,32 @@ function criarAtendente(opcoes) {
     };
   }
 
-  // Eliene assumiu a conversa (respondeu pelo celular do
-  // salão): a atendente para naquela conversa e só volta
-  // 30 minutos depois da última mensagem manual dela — cada
-  // mensagem nova dela renova a pausa. Assim ela nunca fala
-  // por cima da Eliene.
-  const PAUSA_ELIENE_MS = 30 * 60 * 1000;
+  // Intervenção humana: Eliene respondeu pelo celular do
+  // salão na conversa da cliente -> a atendente para naquela
+  // conversa e NÃO volta mais nela (regra do João, 30/12/2026:
+  // "se houver a intervenção humana não deve ter mais o
+  // atendimento da atendente"). Outras clientes seguem normal.
   function pausarConversa(telefone) {
     const sessao = carregarSessao(telefone);
-    sessao.pausadaAte = agora().getTime() + PAUSA_ELIENE_MS;
+    sessao.pausada = true;
+    delete sessao.pausadaAte;
     sessao.atualizadoEm = agora().getTime();
     store.guardarSessao(telefone, sessao);
-    return sessao.pausadaAte;
+    return true;
   }
   function conversaPausada(telefone) {
     const s = store.sessao(telefone);
-    return !!(s && s.pausadaAte && s.pausadaAte > agora().getTime());
+    return !!(s && (s.pausada ||
+      (s.pausadaAte && s.pausadaAte > agora().getTime())));
   }
 
   function carregarSessao(telefone) {
     const s = store.sessao(telefone);
-    if (!s || agora().getTime() - (s.atualizadoEm || 0) > VALIDADE_SESSAO_MS) {
-      return novaSessao();
+    if (!s) return novaSessao();
+    if (agora().getTime() - (s.atualizadoEm || 0) > VALIDADE_SESSAO_MS) {
+      const nova = novaSessao();
+      if (s.pausada) nova.pausada = true; // intervenção humana fica
+      return nova;
     }
     s.dados = s.dados || {};
     s.historico = Array.isArray(s.historico) ? s.historico : [];
